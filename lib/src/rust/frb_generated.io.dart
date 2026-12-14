@@ -5,6 +5,7 @@
 
 import 'api/simple.dart';
 import 'api/tantivy_api.dart';
+import 'api/tantivy_index.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -22,8 +23,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_TantivyIndexPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndexPtr;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
+  TantivyIndex
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  );
+
+  @protected
+  TantivyIndex
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  );
+
+  @protected
+  TantivyIndex
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -39,6 +62,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double dco_decode_box_autoadd_f_32(dynamic raw);
+
+  @protected
+  FuzzyOptions dco_decode_box_autoadd_fuzzy_options(dynamic raw);
+
+  @protected
+  IndexOptions dco_decode_box_autoadd_index_options(dynamic raw);
+
+  @protected
+  SchemaDef dco_decode_box_autoadd_schema_def(dynamic raw);
 
   @protected
   TextRange dco_decode_box_autoadd_text_range(dynamic raw);
@@ -62,6 +94,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_f_32(dynamic raw);
 
   @protected
+  FieldDef dco_decode_field_def(dynamic raw);
+
+  @protected
+  FieldKind dco_decode_field_kind(dynamic raw);
+
+  @protected
+  FuzzyOptions dco_decode_fuzzy_options(dynamic raw);
+
+  @protected
+  int dco_decode_i_32(dynamic raw);
+
+  @protected
+  IndexHit dco_decode_index_hit(dynamic raw);
+
+  @protected
+  IndexOptions dco_decode_index_options(dynamic raw);
+
+  @protected
   IndexSpaceUsage dco_decode_index_space_usage(dynamic raw);
 
   @protected
@@ -72,6 +122,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Document> dco_decode_list_document(dynamic raw);
+
+  @protected
+  List<FieldDef> dco_decode_list_field_def(dynamic raw);
+
+  @protected
+  List<IndexHit> dco_decode_list_index_hit(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
@@ -98,6 +154,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? dco_decode_opt_box_autoadd_f_32(dynamic raw);
 
   @protected
+  FuzzyOptions? dco_decode_opt_box_autoadd_fuzzy_options(dynamic raw);
+
+  @protected
   TextRange? dco_decode_opt_box_autoadd_text_range(dynamic raw);
 
   @protected
@@ -114,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TextRange>? dco_decode_opt_list_text_range(dynamic raw);
+
+  @protected
+  SchemaDef dco_decode_schema_def(dynamic raw);
 
   @protected
   SearchResponse dco_decode_search_response(dynamic raw);
@@ -146,6 +208,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
 
   @protected
+  TantivyIndex
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TantivyIndex
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TantivyIndex
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
@@ -159,6 +239,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_box_autoadd_f_32(SseDeserializer deserializer);
+
+  @protected
+  FuzzyOptions sse_decode_box_autoadd_fuzzy_options(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  IndexOptions sse_decode_box_autoadd_index_options(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SchemaDef sse_decode_box_autoadd_schema_def(SseDeserializer deserializer);
 
   @protected
   TextRange sse_decode_box_autoadd_text_range(SseDeserializer deserializer);
@@ -182,6 +275,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
+  FieldDef sse_decode_field_def(SseDeserializer deserializer);
+
+  @protected
+  FieldKind sse_decode_field_kind(SseDeserializer deserializer);
+
+  @protected
+  FuzzyOptions sse_decode_fuzzy_options(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  IndexHit sse_decode_index_hit(SseDeserializer deserializer);
+
+  @protected
+  IndexOptions sse_decode_index_options(SseDeserializer deserializer);
+
+  @protected
   IndexSpaceUsage sse_decode_index_space_usage(SseDeserializer deserializer);
 
   @protected
@@ -194,6 +305,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Document> sse_decode_list_document(SseDeserializer deserializer);
+
+  @protected
+  List<FieldDef> sse_decode_list_field_def(SseDeserializer deserializer);
+
+  @protected
+  List<IndexHit> sse_decode_list_index_hit(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -224,6 +341,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double? sse_decode_opt_box_autoadd_f_32(SseDeserializer deserializer);
 
   @protected
+  FuzzyOptions? sse_decode_opt_box_autoadd_fuzzy_options(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextRange? sse_decode_opt_box_autoadd_text_range(
     SseDeserializer deserializer,
   );
@@ -242,6 +364,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TextRange>? sse_decode_opt_list_text_range(SseDeserializer deserializer);
+
+  @protected
+  SchemaDef sse_decode_schema_def(SseDeserializer deserializer);
 
   @protected
   SearchResponse sse_decode_search_response(SseDeserializer deserializer);
@@ -271,11 +396,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer);
-
-  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
     SseSerializer serializer,
   );
 
@@ -293,6 +436,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_f_32(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_fuzzy_options(
+    FuzzyOptions self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_index_options(
+    IndexOptions self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_schema_def(
+    SchemaDef self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_text_range(
@@ -319,6 +480,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_field_def(FieldDef self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_field_kind(FieldKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_fuzzy_options(FuzzyOptions self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_index_hit(IndexHit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_index_options(IndexOptions self, SseSerializer serializer);
+
+  @protected
   void sse_encode_index_space_usage(
     IndexSpaceUsage self,
     SseSerializer serializer,
@@ -335,6 +514,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_document(List<Document> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_field_def(List<FieldDef> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_index_hit(List<IndexHit> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
@@ -376,6 +561,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_f_32(double? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_fuzzy_options(
+    FuzzyOptions? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_text_range(
     TextRange? self,
     SseSerializer serializer,
@@ -398,6 +589,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<TextRange>? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_schema_def(SchemaDef self, SseSerializer serializer);
 
   @protected
   void sse_encode_search_response(
@@ -431,9 +625,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer);
 }
 
 // Section: wire_class
@@ -449,4 +640,38 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndexPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_flutter_tantivy_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndexPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndexPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_flutter_tantivy_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndexPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

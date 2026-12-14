@@ -483,6 +483,7 @@ dependencies = [
  "anyhow",
  "flutter_rust_bridge",
  "once_cell",
+ "serde_json",
  "tantivy",
  "tempfile",
 ]

@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- **Generic schema-driven index (`TantivyIndex`)**: Define custom schemas from Dart (`SchemaDef`, `FieldDef` with `Text`, `I64`, `U64`, `F64`, and `Bool` fields) and open independent indexes per folder using JSON documents and Dart map helpers (`upsertMaps`, `getMap`, `listMaps`, `searchMaps`).
+- **Atomic batch writes (`apply` / `batch`)**: Run deletes and upserts in one FFI call with a single commit (rolls back/writes nothing on invalid input).
+- **Index configuration (`IndexOptions`)**: Configure `resetOnSchemaChange`, `writerMemoryMb`, and `writerThreads` at `open()`.
+- **Fuzzy & prefix search (`FuzzyOptions`)**: Optional typo-tolerant and search-as-you-type matching on `search` and `searchMaps`.
 ## [2026.10.17] - 2026-10-17
 
 ### Added

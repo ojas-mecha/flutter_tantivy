@@ -5,6 +5,7 @@
 
 import 'api/simple.dart';
 import 'api/tantivy_api.dart';
+import 'api/tantivy_index.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -70,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -707720866;
+  int get rustContentHash => 634366128;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -82,6 +83,67 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<void> crateApiTantivyIndexTantivyIndexApply({
+    required TantivyIndex that,
+    required List<String> upserts,
+    required List<String> deletes,
+    required bool commit,
+  });
+
+  Future<void> crateApiTantivyIndexTantivyIndexClear({
+    required TantivyIndex that,
+  });
+
+  Future<void> crateApiTantivyIndexTantivyIndexClose({
+    required TantivyIndex that,
+  });
+
+  Future<void> crateApiTantivyIndexTantivyIndexCommit({
+    required TantivyIndex that,
+  });
+
+  BigInt crateApiTantivyIndexTantivyIndexCount({required TantivyIndex that});
+
+  Future<void> crateApiTantivyIndexTantivyIndexDelete({
+    required TantivyIndex that,
+    required List<String> ids,
+    required bool commit,
+  });
+
+  Future<String?> crateApiTantivyIndexTantivyIndexGetById({
+    required TantivyIndex that,
+    required String id,
+  });
+
+  Future<List<String>> crateApiTantivyIndexTantivyIndexList({
+    required TantivyIndex that,
+    String? orderBy,
+    required bool descending,
+    required BigInt offset,
+    required BigInt limit,
+  });
+
+  Future<TantivyIndex> crateApiTantivyIndexTantivyIndexOpen({
+    required String dirPath,
+    required SchemaDef schema,
+    required IndexOptions options,
+  });
+
+  Future<List<IndexHit>> crateApiTantivyIndexTantivyIndexSearch({
+    required TantivyIndex that,
+    required String query,
+    required List<String> fields,
+    required BigInt offset,
+    required BigInt limit,
+    FuzzyOptions? fuzzy,
+  });
+
+  Future<void> crateApiTantivyIndexTantivyIndexUpsert({
+    required TantivyIndex that,
+    required List<String> docsJson,
+    required bool commit,
+  });
+
   Future<void> crateApiTantivyApiAddDocument({required Document doc});
 
   Future<void> crateApiTantivyApiAddDocumentNoCommit({required Document doc});
@@ -187,6 +249,14 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiTantivyApiUpdateDocument({required Document doc});
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_TantivyIndex;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_TantivyIndex;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_TantivyIndexPtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -198,6 +268,419 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<void> crateApiTantivyIndexTantivyIndexApply({
+    required TantivyIndex that,
+    required List<String> upserts,
+    required List<String> deletes,
+    required bool commit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(upserts, serializer);
+          sse_encode_list_String(deletes, serializer);
+          sse_encode_bool(commit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexApplyConstMeta,
+        argValues: [that, upserts, deletes, commit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexApplyConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_apply",
+        argNames: ["that", "upserts", "deletes", "commit"],
+      );
+
+  @override
+  Future<void> crateApiTantivyIndexTantivyIndexClear({
+    required TantivyIndex that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexClearConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexClearConstMeta =>
+      const TaskConstMeta(debugName: "TantivyIndex_clear", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiTantivyIndexTantivyIndexClose({
+    required TantivyIndex that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexCloseConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexCloseConstMeta =>
+      const TaskConstMeta(debugName: "TantivyIndex_close", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiTantivyIndexTantivyIndexCommit({
+    required TantivyIndex that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexCommitConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexCommitConstMeta =>
+      const TaskConstMeta(debugName: "TantivyIndex_commit", argNames: ["that"]);
+
+  @override
+  BigInt crateApiTantivyIndexTantivyIndexCount({required TantivyIndex that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_usize,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexCountConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexCountConstMeta =>
+      const TaskConstMeta(debugName: "TantivyIndex_count", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiTantivyIndexTantivyIndexDelete({
+    required TantivyIndex that,
+    required List<String> ids,
+    required bool commit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(ids, serializer);
+          sse_encode_bool(commit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexDeleteConstMeta,
+        argValues: [that, ids, commit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexDeleteConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_delete",
+        argNames: ["that", "ids", "commit"],
+      );
+
+  @override
+  Future<String?> crateApiTantivyIndexTantivyIndexGetById({
+    required TantivyIndex that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexGetByIdConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexGetByIdConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_get_by_id",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<List<String>> crateApiTantivyIndexTantivyIndexList({
+    required TantivyIndex that,
+    String? orderBy,
+    required bool descending,
+    required BigInt offset,
+    required BigInt limit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_opt_String(orderBy, serializer);
+          sse_encode_bool(descending, serializer);
+          sse_encode_usize(offset, serializer);
+          sse_encode_usize(limit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexListConstMeta,
+        argValues: [that, orderBy, descending, offset, limit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexListConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_list",
+        argNames: ["that", "orderBy", "descending", "offset", "limit"],
+      );
+
+  @override
+  Future<TantivyIndex> crateApiTantivyIndexTantivyIndexOpen({
+    required String dirPath,
+    required SchemaDef schema,
+    required IndexOptions options,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(dirPath, serializer);
+          sse_encode_box_autoadd_schema_def(schema, serializer);
+          sse_encode_box_autoadd_index_options(options, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexOpenConstMeta,
+        argValues: [dirPath, schema, options],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexOpenConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_open",
+        argNames: ["dirPath", "schema", "options"],
+      );
+
+  @override
+  Future<List<IndexHit>> crateApiTantivyIndexTantivyIndexSearch({
+    required TantivyIndex that,
+    required String query,
+    required List<String> fields,
+    required BigInt offset,
+    required BigInt limit,
+    FuzzyOptions? fuzzy,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_String(query, serializer);
+          sse_encode_list_String(fields, serializer);
+          sse_encode_usize(offset, serializer);
+          sse_encode_usize(limit, serializer);
+          sse_encode_opt_box_autoadd_fuzzy_options(fuzzy, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_index_hit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexSearchConstMeta,
+        argValues: [that, query, fields, offset, limit, fuzzy],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexSearchConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_search",
+        argNames: ["that", "query", "fields", "offset", "limit", "fuzzy"],
+      );
+
+  @override
+  Future<void> crateApiTantivyIndexTantivyIndexUpsert({
+    required TantivyIndex that,
+    required List<String> docsJson,
+    required bool commit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(docsJson, serializer);
+          sse_encode_bool(commit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexUpsertConstMeta,
+        argValues: [that, docsJson, commit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexUpsertConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_upsert",
+        argNames: ["that", "docsJson", "commit"],
+      );
+
+  @override
   Future<void> crateApiTantivyApiAddDocument({required Document doc}) {
     return handler.executeNormal(
       NormalTask(
@@ -207,7 +690,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 12,
             port: port_,
           );
         },
@@ -235,7 +718,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 13,
             port: port_,
           );
         },
@@ -268,7 +751,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 14,
             port: port_,
           );
         },
@@ -292,7 +775,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -314,7 +797,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -339,7 +822,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 17,
             port: port_,
           );
         },
@@ -367,7 +850,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 18,
             port: port_,
           );
         },
@@ -395,7 +878,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 19,
             port: port_,
           );
         },
@@ -428,7 +911,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 20,
             port: port_,
           );
         },
@@ -456,7 +939,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(id, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_document,
@@ -478,7 +961,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_index_space_usage,
@@ -500,7 +983,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_64,
@@ -523,7 +1006,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -548,7 +1031,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 25,
             port: port_,
           );
         },
@@ -577,7 +1060,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dirPath, serializer);
           sse_encode_opt_String(tokenizerType, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -602,7 +1085,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -636,7 +1119,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 28,
             port: port_,
           );
         },
@@ -673,7 +1156,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 29,
             port: port_,
           );
         },
@@ -718,7 +1201,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 30,
             port: port_,
           );
         },
@@ -777,7 +1260,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 31,
             port: port_,
           );
         },
@@ -830,7 +1313,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 32,
             port: port_,
           );
         },
@@ -873,7 +1356,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 33,
             port: port_,
           );
         },
@@ -927,7 +1410,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 34,
             port: port_,
           );
         },
@@ -982,7 +1465,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1013,7 +1496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1031,10 +1514,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiTantivyApiUpdateDocumentConstMeta =>
       const TaskConstMeta(debugName: "update_document", argNames: ["doc"]);
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_TantivyIndex => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_TantivyIndex => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex;
+
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return AnyhowException(raw as String);
+  }
+
+  @protected
+  TantivyIndex
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  TantivyIndex
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  TantivyIndex
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -1065,6 +1583,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double dco_decode_box_autoadd_f_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
+  }
+
+  @protected
+  FuzzyOptions dco_decode_box_autoadd_fuzzy_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_fuzzy_options(raw);
+  }
+
+  @protected
+  IndexOptions dco_decode_box_autoadd_index_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_index_options(raw);
+  }
+
+  @protected
+  SchemaDef dco_decode_box_autoadd_schema_def(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_schema_def(raw);
   }
 
   @protected
@@ -1117,6 +1653,72 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FieldDef dco_decode_field_def(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return FieldDef(
+      name: dco_decode_String(arr[0]),
+      kind: dco_decode_field_kind(arr[1]),
+      stored: dco_decode_bool(arr[2]),
+      indexed: dco_decode_bool(arr[3]),
+      tokenized: dco_decode_bool(arr[4]),
+      fast: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
+  FieldKind dco_decode_field_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return FieldKind.values[raw as int];
+  }
+
+  @protected
+  FuzzyOptions dco_decode_fuzzy_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FuzzyOptions(
+      distance: dco_decode_u_8(arr[0]),
+      prefix: dco_decode_bool(arr[1]),
+      transpositionCostOne: dco_decode_bool(arr[2]),
+    );
+  }
+
+  @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  IndexHit dco_decode_index_hit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return IndexHit(
+      score: dco_decode_f_32(arr[0]),
+      docJson: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  IndexOptions dco_decode_index_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return IndexOptions(
+      resetOnSchemaChange: dco_decode_bool(arr[0]),
+      writerMemoryMb: dco_decode_u_32(arr[1]),
+      writerThreads: dco_decode_u_32(arr[2]),
+    );
+  }
+
+  @protected
   IndexSpaceUsage dco_decode_index_space_usage(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1159,6 +1761,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<Document> dco_decode_list_document(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_document).toList();
+  }
+
+  @protected
+  List<FieldDef> dco_decode_list_field_def(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_field_def).toList();
+  }
+
+  @protected
+  List<IndexHit> dco_decode_list_index_hit(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_index_hit).toList();
   }
 
   @protected
@@ -1210,6 +1824,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FuzzyOptions? dco_decode_opt_box_autoadd_fuzzy_options(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_fuzzy_options(raw);
+  }
+
+  @protected
   TextRange? dco_decode_opt_box_autoadd_text_range(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_text_range(raw);
@@ -1243,6 +1863,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<TextRange>? dco_decode_opt_list_text_range(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_text_range(raw);
+  }
+
+  @protected
+  SchemaDef dco_decode_schema_def(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SchemaDef(
+      fields: dco_decode_list_field_def(arr[0]),
+      idField: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
@@ -1335,6 +1967,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  TantivyIndex
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  TantivyIndex
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  TantivyIndex
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return TantivyIndexImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -1363,6 +2031,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double sse_decode_box_autoadd_f_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_f_32(deserializer));
+  }
+
+  @protected
+  FuzzyOptions sse_decode_box_autoadd_fuzzy_options(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_fuzzy_options(deserializer));
+  }
+
+  @protected
+  IndexOptions sse_decode_box_autoadd_index_options(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_index_options(deserializer));
+  }
+
+  @protected
+  SchemaDef sse_decode_box_autoadd_schema_def(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_schema_def(deserializer));
   }
 
   @protected
@@ -1408,6 +2098,72 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   double sse_decode_f_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat32();
+  }
+
+  @protected
+  FieldDef sse_decode_field_def(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_kind = sse_decode_field_kind(deserializer);
+    var var_stored = sse_decode_bool(deserializer);
+    var var_indexed = sse_decode_bool(deserializer);
+    var var_tokenized = sse_decode_bool(deserializer);
+    var var_fast = sse_decode_bool(deserializer);
+    return FieldDef(
+      name: var_name,
+      kind: var_kind,
+      stored: var_stored,
+      indexed: var_indexed,
+      tokenized: var_tokenized,
+      fast: var_fast,
+    );
+  }
+
+  @protected
+  FieldKind sse_decode_field_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return FieldKind.values[inner];
+  }
+
+  @protected
+  FuzzyOptions sse_decode_fuzzy_options(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_distance = sse_decode_u_8(deserializer);
+    var var_prefix = sse_decode_bool(deserializer);
+    var var_transpositionCostOne = sse_decode_bool(deserializer);
+    return FuzzyOptions(
+      distance: var_distance,
+      prefix: var_prefix,
+      transpositionCostOne: var_transpositionCostOne,
+    );
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
+  }
+
+  @protected
+  IndexHit sse_decode_index_hit(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_score = sse_decode_f_32(deserializer);
+    var var_docJson = sse_decode_String(deserializer);
+    return IndexHit(score: var_score, docJson: var_docJson);
+  }
+
+  @protected
+  IndexOptions sse_decode_index_options(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_resetOnSchemaChange = sse_decode_bool(deserializer);
+    var var_writerMemoryMb = sse_decode_u_32(deserializer);
+    var var_writerThreads = sse_decode_u_32(deserializer);
+    return IndexOptions(
+      resetOnSchemaChange: var_resetOnSchemaChange,
+      writerMemoryMb: var_writerMemoryMb,
+      writerThreads: var_writerThreads,
+    );
   }
 
   @protected
@@ -1472,6 +2228,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <Document>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_document(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FieldDef> sse_decode_list_field_def(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FieldDef>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_field_def(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<IndexHit> sse_decode_list_index_hit(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <IndexHit>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_index_hit(deserializer));
     }
     return ans_;
   }
@@ -1568,6 +2348,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FuzzyOptions? sse_decode_opt_box_autoadd_fuzzy_options(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_fuzzy_options(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TextRange? sse_decode_opt_box_autoadd_text_range(
     SseDeserializer deserializer,
   ) {
@@ -1635,6 +2428,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     } else {
       return null;
     }
+  }
+
+  @protected
+  SchemaDef sse_decode_schema_def(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_fields = sse_decode_list_field_def(deserializer);
+    var var_idField = sse_decode_String(deserializer);
+    return SchemaDef(fields: var_fields, idField: var_idField);
   }
 
   @protected
@@ -1710,18 +2511,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
-  }
-
-  @protected
   void sse_encode_AnyhowException(
     AnyhowException self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TantivyIndexImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TantivyIndexImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+    TantivyIndex self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as TantivyIndexImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
   }
 
   @protected
@@ -1755,6 +2589,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_box_autoadd_f_32(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_32(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_fuzzy_options(
+    FuzzyOptions self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_fuzzy_options(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_index_options(
+    IndexOptions self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_index_options(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_schema_def(
+    SchemaDef self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_schema_def(self, serializer);
   }
 
   @protected
@@ -1805,6 +2666,52 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_field_def(FieldDef self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_field_kind(self.kind, serializer);
+    sse_encode_bool(self.stored, serializer);
+    sse_encode_bool(self.indexed, serializer);
+    sse_encode_bool(self.tokenized, serializer);
+    sse_encode_bool(self.fast, serializer);
+  }
+
+  @protected
+  void sse_encode_field_kind(FieldKind self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_fuzzy_options(FuzzyOptions self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.distance, serializer);
+    sse_encode_bool(self.prefix, serializer);
+    sse_encode_bool(self.transpositionCostOne, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
+  }
+
+  @protected
+  void sse_encode_index_hit(IndexHit self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_32(self.score, serializer);
+    sse_encode_String(self.docJson, serializer);
+  }
+
+  @protected
+  void sse_encode_index_options(IndexOptions self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.resetOnSchemaChange, serializer);
+    sse_encode_u_32(self.writerMemoryMb, serializer);
+    sse_encode_u_32(self.writerThreads, serializer);
+  }
+
+  @protected
   void sse_encode_index_space_usage(
     IndexSpaceUsage self,
     SseSerializer serializer,
@@ -1848,6 +2755,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_document(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_field_def(
+    List<FieldDef> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_field_def(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_index_hit(
+    List<IndexHit> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_index_hit(item, serializer);
     }
   }
 
@@ -1941,6 +2872,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_fuzzy_options(
+    FuzzyOptions? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_fuzzy_options(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_text_range(
     TextRange? self,
     SseSerializer serializer,
@@ -2010,6 +2954,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_schema_def(SchemaDef self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_field_def(self.fields, serializer);
+    sse_encode_String(self.idField, serializer);
+  }
+
+  @protected
   void sse_encode_search_response(
     SearchResponse self,
     SseSerializer serializer,
@@ -2075,10 +3026,123 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putBigUint64(self);
   }
+}
 
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
-  }
+@sealed
+class TantivyIndexImpl extends RustOpaque implements TantivyIndex {
+  // Not to be used by end users
+  TantivyIndexImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  TantivyIndexImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_TantivyIndex,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_TantivyIndex,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_TantivyIndexPtr,
+  );
+
+  /// Applies deletes and upserts as one batch, with at most one commit.
+  ///
+  /// - All-or-nothing on bad input: every document is parsed before anything
+  ///   is written, so one invalid document means no delete or upsert runs.
+  /// - Order: `deletes` run first, then `upserts`. An id in both lists ends
+  ///   up upserted. An id repeated in `upserts` keeps its last version.
+  /// - Changes become visible to reads only once committed (`commit = true`
+  ///   here, or a later `commit()`).
+  Future<void> apply({
+    required List<String> upserts,
+    required List<String> deletes,
+    required bool commit,
+  }) => RustLib.instance.api.crateApiTantivyIndexTantivyIndexApply(
+    that: this,
+    upserts: upserts,
+    deletes: deletes,
+    commit: commit,
+  );
+
+  /// Deletes every document and commits.
+  Future<void> clear() =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexClear(that: this);
+
+  /// Releases the writer and the directory lock. Later writes on any handle
+  /// to this index fail; the next `open` of the directory starts fresh.
+  ///
+  /// Async because dropping the writer waits for its indexing threads.
+  Future<void> close() =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexClose(that: this);
+
+  /// Commits pending upserts/deletes and makes them visible to reads.
+  Future<void> commit() =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexCommit(that: this);
+
+  /// Number of committed documents. Reads in-memory segment metadata only,
+  /// so it stays sync.
+  BigInt count() =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexCount(that: this);
+
+  /// Deletes documents by id. Commits when `commit` is true.
+  Future<void> delete({required List<String> ids, required bool commit}) =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexDelete(
+        that: this,
+        ids: ids,
+        commit: commit,
+      );
+
+  /// Returns the document with this id as JSON, if any.
+  Future<String?> getById({required String id}) => RustLib.instance.api
+      .crateApiTantivyIndexTantivyIndexGetById(that: this, id: id);
+
+  /// Lists all documents ordered by a fast field (or index order when
+  /// `order_by` is None). `limit = 0` returns no documents.
+  Future<List<String>> list({
+    String? orderBy,
+    required bool descending,
+    required BigInt offset,
+    required BigInt limit,
+  }) => RustLib.instance.api.crateApiTantivyIndexTantivyIndexList(
+    that: this,
+    orderBy: orderBy,
+    descending: descending,
+    offset: offset,
+    limit: limit,
+  );
+
+  /// Full-text search, best match first. `fields` are the default fields for
+  /// terms without a `field:` prefix; empty = all indexed text fields.
+  ///
+  /// With `fuzzy`, words searched in those default fields also match typos
+  /// and (with `prefix`) word beginnings. Words with an explicit `field:`
+  /// prefix for a field outside the default fields stay exact. `limit = 0`
+  /// returns no hits.
+  Future<List<IndexHit>> search({
+    required String query,
+    required List<String> fields,
+    required BigInt offset,
+    required BigInt limit,
+    FuzzyOptions? fuzzy,
+  }) => RustLib.instance.api.crateApiTantivyIndexTantivyIndexSearch(
+    that: this,
+    query: query,
+    fields: fields,
+    offset: offset,
+    limit: limit,
+    fuzzy: fuzzy,
+  );
+
+  /// Inserts or replaces (by id) documents given as JSON objects.
+  /// Commits when `commit` is true. For many documents, pass them in one
+  /// call (or use `apply`) rather than calling this in a loop: each commit
+  /// writes to disk and creates a new segment.
+  Future<void> upsert({required List<String> docsJson, required bool commit}) =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexUpsert(
+        that: this,
+        docsJson: docsJson,
+        commit: commit,
+      );
 }
