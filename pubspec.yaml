@@ -4,8 +4,8 @@ version: 2026.10.17
 homepage: https://github.com/JAICHANGPARK/flutter_tantivy
 
 environment:
-  sdk: ^3.13.5
-  flutter: '>=3.47.0'
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -48,7 +48,7 @@ flutter:
       linux:
         ffiPlugin: true
       elinux:
-        ffiPlugin: true  
+        ffiPlugin: true
       macos:
         ffiPlugin: true
       windows:
