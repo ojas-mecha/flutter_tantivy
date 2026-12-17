@@ -71,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 634366128;
+  int get rustContentHash => 1642542329;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -113,6 +113,7 @@ abstract class RustLibApi extends BaseApi {
   Future<String?> crateApiTantivyIndexTantivyIndexGetById({
     required TantivyIndex that,
     required String id,
+    List<String>? select,
   });
 
   Future<List<String>> crateApiTantivyIndexTantivyIndexList({
@@ -121,12 +122,17 @@ abstract class RustLibApi extends BaseApi {
     required bool descending,
     required BigInt offset,
     required BigInt limit,
+    List<String>? select,
   });
 
   Future<TantivyIndex> crateApiTantivyIndexTantivyIndexOpen({
     required String dirPath,
     required SchemaDef schema,
     required IndexOptions options,
+  });
+
+  String? crateApiTantivyIndexTantivyIndexResetReason({
+    required TantivyIndex that,
   });
 
   Future<List<IndexHit>> crateApiTantivyIndexTantivyIndexSearch({
@@ -136,6 +142,9 @@ abstract class RustLibApi extends BaseApi {
     required BigInt offset,
     required BigInt limit,
     FuzzyOptions? fuzzy,
+    List<String>? select,
+    List<SnippetField>? snippets,
+    QuerySyntax? syntax,
   });
 
   Future<void> crateApiTantivyIndexTantivyIndexUpsert({
@@ -143,6 +152,8 @@ abstract class RustLibApi extends BaseApi {
     required List<String> docsJson,
     required bool commit,
   });
+
+  bool crateApiTantivyIndexTantivyIndexWasReset({required TantivyIndex that});
 
   Future<void> crateApiTantivyApiAddDocument({required Document doc});
 
@@ -478,6 +489,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<String?> crateApiTantivyIndexTantivyIndexGetById({
     required TantivyIndex that,
     required String id,
+    List<String>? select,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -488,6 +500,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(id, serializer);
+          sse_encode_opt_list_String(select, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -500,7 +513,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiTantivyIndexTantivyIndexGetByIdConstMeta,
-        argValues: [that, id],
+        argValues: [that, id, select],
         apiImpl: this,
       ),
     );
@@ -509,7 +522,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiTantivyIndexTantivyIndexGetByIdConstMeta =>
       const TaskConstMeta(
         debugName: "TantivyIndex_get_by_id",
-        argNames: ["that", "id"],
+        argNames: ["that", "id", "select"],
       );
 
   @override
@@ -519,6 +532,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required bool descending,
     required BigInt offset,
     required BigInt limit,
+    List<String>? select,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -532,6 +546,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_bool(descending, serializer);
           sse_encode_usize(offset, serializer);
           sse_encode_usize(limit, serializer);
+          sse_encode_opt_list_String(select, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -544,7 +559,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiTantivyIndexTantivyIndexListConstMeta,
-        argValues: [that, orderBy, descending, offset, limit],
+        argValues: [that, orderBy, descending, offset, limit, select],
         apiImpl: this,
       ),
     );
@@ -553,7 +568,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiTantivyIndexTantivyIndexListConstMeta =>
       const TaskConstMeta(
         debugName: "TantivyIndex_list",
-        argNames: ["that", "orderBy", "descending", "offset", "limit"],
+        argNames: [
+          "that",
+          "orderBy",
+          "descending",
+          "offset",
+          "limit",
+          "select",
+        ],
       );
 
   @override
@@ -595,6 +617,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  String? crateApiTantivyIndexTantivyIndexResetReason({
+    required TantivyIndex that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexResetReasonConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexResetReasonConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_reset_reason",
+        argNames: ["that"],
+      );
+
+  @override
   Future<List<IndexHit>> crateApiTantivyIndexTantivyIndexSearch({
     required TantivyIndex that,
     required String query,
@@ -602,6 +655,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required BigInt offset,
     required BigInt limit,
     FuzzyOptions? fuzzy,
+    List<String>? select,
+    List<SnippetField>? snippets,
+    QuerySyntax? syntax,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -616,10 +672,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_usize(offset, serializer);
           sse_encode_usize(limit, serializer);
           sse_encode_opt_box_autoadd_fuzzy_options(fuzzy, serializer);
+          sse_encode_opt_list_String(select, serializer);
+          sse_encode_opt_list_snippet_field(snippets, serializer);
+          sse_encode_opt_box_autoadd_query_syntax(syntax, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -628,7 +687,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiTantivyIndexTantivyIndexSearchConstMeta,
-        argValues: [that, query, fields, offset, limit, fuzzy],
+        argValues: [
+          that,
+          query,
+          fields,
+          offset,
+          limit,
+          fuzzy,
+          select,
+          snippets,
+          syntax,
+        ],
         apiImpl: this,
       ),
     );
@@ -637,7 +706,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiTantivyIndexTantivyIndexSearchConstMeta =>
       const TaskConstMeta(
         debugName: "TantivyIndex_search",
-        argNames: ["that", "query", "fields", "offset", "limit", "fuzzy"],
+        argNames: [
+          "that",
+          "query",
+          "fields",
+          "offset",
+          "limit",
+          "fuzzy",
+          "select",
+          "snippets",
+          "syntax",
+        ],
       );
 
   @override
@@ -659,7 +738,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -681,6 +760,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  bool crateApiTantivyIndexTantivyIndexWasReset({required TantivyIndex that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerTantivyIndex(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTantivyIndexTantivyIndexWasResetConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTantivyIndexTantivyIndexWasResetConstMeta =>
+      const TaskConstMeta(
+        debugName: "TantivyIndex_was_reset",
+        argNames: ["that"],
+      );
+
+  @override
   Future<void> crateApiTantivyApiAddDocument({required Document doc}) {
     return handler.executeNormal(
       NormalTask(
@@ -690,7 +798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 14,
             port: port_,
           );
         },
@@ -718,7 +826,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 15,
             port: port_,
           );
         },
@@ -751,7 +859,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 16,
             port: port_,
           );
         },
@@ -775,7 +883,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -797,7 +905,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -822,7 +930,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 19,
             port: port_,
           );
         },
@@ -850,7 +958,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 20,
             port: port_,
           );
         },
@@ -878,7 +986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 21,
             port: port_,
           );
         },
@@ -911,7 +1019,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 22,
             port: port_,
           );
         },
@@ -939,7 +1047,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(id, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_document,
@@ -961,7 +1069,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_index_space_usage,
@@ -983,7 +1091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_u_64,
@@ -1006,7 +1114,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1031,7 +1139,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1060,7 +1168,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(dirPath, serializer);
           sse_encode_opt_String(tokenizerType, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1085,7 +1193,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_String,
@@ -1119,7 +1227,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1156,7 +1264,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1201,7 +1309,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1260,7 +1368,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1313,7 +1421,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1356,7 +1464,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1410,7 +1518,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1465,7 +1573,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 37,
             port: port_,
           );
         },
@@ -1496,7 +1604,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 38,
             port: port_,
           );
         },
@@ -1598,6 +1706,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuerySyntax dco_decode_box_autoadd_query_syntax(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_query_syntax(raw);
+  }
+
+  @protected
   SchemaDef dco_decode_box_autoadd_schema_def(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_schema_def(raw);
@@ -1675,6 +1789,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FieldSnippet dco_decode_field_snippet(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return FieldSnippet(
+      field: dco_decode_String(arr[0]),
+      text: dco_decode_String(arr[1]),
+      highlights: dco_decode_list_highlight_range(arr[2]),
+      truncatedStart: dco_decode_bool(arr[3]),
+      truncatedEnd: dco_decode_bool(arr[4]),
+    );
+  }
+
+  @protected
   FuzzyOptions dco_decode_fuzzy_options(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1688,6 +1817,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HighlightRange dco_decode_highlight_range(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return HighlightRange(
+      start: dco_decode_u_32(arr[0]),
+      end: dco_decode_u_32(arr[1]),
+    );
+  }
+
+  @protected
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -1697,11 +1838,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   IndexHit dco_decode_index_hit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return IndexHit(
       score: dco_decode_f_32(arr[0]),
       docJson: dco_decode_String(arr[1]),
+      snippets: dco_decode_list_field_snippet(arr[2]),
     );
   }
 
@@ -1770,6 +1912,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<FieldSnippet> dco_decode_list_field_snippet(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_field_snippet).toList();
+  }
+
+  @protected
+  List<HighlightRange> dco_decode_list_highlight_range(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_highlight_range).toList();
+  }
+
+  @protected
   List<IndexHit> dco_decode_list_index_hit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_index_hit).toList();
@@ -1785,6 +1939,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<SearchResult> dco_decode_list_search_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_search_result).toList();
+  }
+
+  @protected
+  List<SnippetField> dco_decode_list_snippet_field(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_snippet_field).toList();
   }
 
   @protected
@@ -1830,6 +1990,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuerySyntax? dco_decode_opt_box_autoadd_query_syntax(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_query_syntax(raw);
+  }
+
+  @protected
   TextRange? dco_decode_opt_box_autoadd_text_range(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_text_range(raw);
@@ -1860,9 +2026,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<String>? dco_decode_opt_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_String(raw);
+  }
+
+  @protected
+  List<SnippetField>? dco_decode_opt_list_snippet_field(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_snippet_field(raw);
+  }
+
+  @protected
   List<TextRange>? dco_decode_opt_list_text_range(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_list_text_range(raw);
+  }
+
+  @protected
+  QuerySyntax dco_decode_query_syntax(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return QuerySyntax.values[raw as int];
   }
 
   @protected
@@ -1902,6 +2086,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       titleSnippet: dco_decode_opt_String(arr[3]),
       fragmentRange: dco_decode_opt_box_autoadd_text_range(arr[4]),
       highlightedRanges: dco_decode_opt_list_text_range(arr[5]),
+    );
+  }
+
+  @protected
+  SnippetField dco_decode_snippet_field(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return SnippetField(
+      field: dco_decode_String(arr[0]),
+      maxBytes: dco_decode_u_32(arr[1]),
     );
   }
 
@@ -2050,6 +2246,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuerySyntax sse_decode_box_autoadd_query_syntax(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_query_syntax(deserializer));
+  }
+
+  @protected
   SchemaDef sse_decode_box_autoadd_schema_def(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_schema_def(deserializer));
@@ -2127,6 +2331,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FieldSnippet sse_decode_field_snippet(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field = sse_decode_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_highlights = sse_decode_list_highlight_range(deserializer);
+    var var_truncatedStart = sse_decode_bool(deserializer);
+    var var_truncatedEnd = sse_decode_bool(deserializer);
+    return FieldSnippet(
+      field: var_field,
+      text: var_text,
+      highlights: var_highlights,
+      truncatedStart: var_truncatedStart,
+      truncatedEnd: var_truncatedEnd,
+    );
+  }
+
+  @protected
   FuzzyOptions sse_decode_fuzzy_options(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_distance = sse_decode_u_8(deserializer);
@@ -2140,6 +2361,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HighlightRange sse_decode_highlight_range(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_start = sse_decode_u_32(deserializer);
+    var var_end = sse_decode_u_32(deserializer);
+    return HighlightRange(start: var_start, end: var_end);
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -2150,7 +2379,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_score = sse_decode_f_32(deserializer);
     var var_docJson = sse_decode_String(deserializer);
-    return IndexHit(score: var_score, docJson: var_docJson);
+    var var_snippets = sse_decode_list_field_snippet(deserializer);
+    return IndexHit(
+      score: var_score,
+      docJson: var_docJson,
+      snippets: var_snippets,
+    );
   }
 
   @protected
@@ -2245,6 +2479,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<FieldSnippet> sse_decode_list_field_snippet(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FieldSnippet>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_field_snippet(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<HighlightRange> sse_decode_list_highlight_range(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <HighlightRange>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_highlight_range(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<IndexHit> sse_decode_list_index_hit(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2273,6 +2535,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <SearchResult>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_search_result(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<SnippetField> sse_decode_list_snippet_field(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SnippetField>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_snippet_field(deserializer));
     }
     return ans_;
   }
@@ -2361,6 +2637,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  QuerySyntax? sse_decode_opt_box_autoadd_query_syntax(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_query_syntax(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TextRange? sse_decode_opt_box_autoadd_text_range(
     SseDeserializer deserializer,
   ) {
@@ -2418,6 +2707,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  List<SnippetField>? sse_decode_opt_list_snippet_field(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_snippet_field(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   List<TextRange>? sse_decode_opt_list_text_range(
     SseDeserializer deserializer,
   ) {
@@ -2428,6 +2741,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     } else {
       return null;
     }
+  }
+
+  @protected
+  QuerySyntax sse_decode_query_syntax(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return QuerySyntax.values[inner];
   }
 
   @protected
@@ -2463,6 +2783,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       fragmentRange: var_fragmentRange,
       highlightedRanges: var_highlightedRanges,
     );
+  }
+
+  @protected
+  SnippetField sse_decode_snippet_field(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field = sse_decode_String(deserializer);
+    var var_maxBytes = sse_decode_u_32(deserializer);
+    return SnippetField(field: var_field, maxBytes: var_maxBytes);
   }
 
   @protected
@@ -2610,6 +2938,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_query_syntax(
+    QuerySyntax self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_query_syntax(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_schema_def(
     SchemaDef self,
     SseSerializer serializer,
@@ -2683,11 +3020,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_field_snippet(FieldSnippet self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.field, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_list_highlight_range(self.highlights, serializer);
+    sse_encode_bool(self.truncatedStart, serializer);
+    sse_encode_bool(self.truncatedEnd, serializer);
+  }
+
+  @protected
   void sse_encode_fuzzy_options(FuzzyOptions self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_8(self.distance, serializer);
     sse_encode_bool(self.prefix, serializer);
     sse_encode_bool(self.transpositionCostOne, serializer);
+  }
+
+  @protected
+  void sse_encode_highlight_range(
+    HighlightRange self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.start, serializer);
+    sse_encode_u_32(self.end, serializer);
   }
 
   @protected
@@ -2701,6 +3058,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_f_32(self.score, serializer);
     sse_encode_String(self.docJson, serializer);
+    sse_encode_list_field_snippet(self.snippets, serializer);
   }
 
   @protected
@@ -2771,6 +3129,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_field_snippet(
+    List<FieldSnippet> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_field_snippet(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_highlight_range(
+    List<HighlightRange> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_highlight_range(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_index_hit(
     List<IndexHit> self,
     SseSerializer serializer,
@@ -2801,6 +3183,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_search_result(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_snippet_field(
+    List<SnippetField> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_snippet_field(item, serializer);
     }
   }
 
@@ -2885,6 +3279,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_query_syntax(
+    QuerySyntax? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_query_syntax(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_text_range(
     TextRange? self,
     SseSerializer serializer,
@@ -2941,6 +3348,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_list_String(
+    List<String>? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_list_snippet_field(
+    List<SnippetField>? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_snippet_field(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_list_text_range(
     List<TextRange>? self,
     SseSerializer serializer,
@@ -2951,6 +3384,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (self != null) {
       sse_encode_list_text_range(self, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_query_syntax(QuerySyntax self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -2979,6 +3418,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.titleSnippet, serializer);
     sse_encode_opt_box_autoadd_text_range(self.fragmentRange, serializer);
     sse_encode_opt_list_text_range(self.highlightedRanges, serializer);
+  }
+
+  @protected
+  void sse_encode_snippet_field(SnippetField self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.field, serializer);
+    sse_encode_u_32(self.maxBytes, serializer);
   }
 
   @protected
@@ -3094,38 +3540,90 @@ class TantivyIndexImpl extends RustOpaque implements TantivyIndex {
         commit: commit,
       );
 
-  /// Returns the document with this id as JSON, if any.
-  Future<String?> getById({required String id}) => RustLib.instance.api
-      .crateApiTantivyIndexTantivyIndexGetById(that: this, id: id);
+  /// Returns the document with this id as JSON, if any. `select` limits
+  /// which stored fields are returned; `None` returns all of them.
+  ///
+  /// Do not upsert a document read with `select`: an upsert replaces the
+  /// whole document, so the fields left out would be lost.
+  Future<String?> getById({required String id, List<String>? select}) =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexGetById(
+        that: this,
+        id: id,
+        select: select,
+      );
 
   /// Lists all documents ordered by a fast field (or index order when
-  /// `order_by` is None). `limit = 0` returns no documents.
+  /// `order_by` is None). `offset + limit` must be at most 100,000;
+  /// `limit = 0` returns no documents.
+  ///
+  /// `select` limits which stored fields are returned; `None` returns all of
+  /// them. Leave large fields out when showing a list, so their text is not
+  /// sent to Dart. See `get_by_id` before upserting such a document.
   Future<List<String>> list({
     String? orderBy,
     required bool descending,
     required BigInt offset,
     required BigInt limit,
+    List<String>? select,
   }) => RustLib.instance.api.crateApiTantivyIndexTantivyIndexList(
     that: this,
     orderBy: orderBy,
     descending: descending,
     offset: offset,
     limit: limit,
+    select: select,
   );
 
-  /// Full-text search, best match first. `fields` are the default fields for
-  /// terms without a `field:` prefix; empty = all indexed text fields.
+  /// Reason `open` reset the index (capped at 500 chars), or null/None otherwise.
+  /// For diagnostics only; message format is not stable.
+  String? resetReason() => RustLib.instance.api
+      .crateApiTantivyIndexTantivyIndexResetReason(that: this);
+
+  /// Full-text search, best match first.
   ///
-  /// With `fuzzy`, words searched in those default fields also match typos
-  /// and (with `prefix`) word beginnings. Words with an explicit `field:`
-  /// prefix for a field outside the default fields stay exact. `limit = 0`
-  /// returns no hits.
+  /// `syntax` says how `query` is read; `None` = [`QuerySyntax::Plain`]:
+  /// plain words, so search-box text never fails, whatever it contains.
+  /// Pass `Lenient` or `Strict` for `field:word`, `"phrases"`, `-word`, ...
+  ///
+  /// `fields` are the fields searched by words without a `field:` prefix;
+  /// empty = all full-text fields (text with `tokenized: true`), or all
+  /// indexed text fields if there are none. Exact-match fields (ids, tags)
+  /// are then searched only with `field:` (`Lenient` / `Strict` syntax).
+  ///
+  /// With `fuzzy`, words searched in full-text default fields also match
+  /// typos and (with `prefix`) word beginnings. Typos allowed depend on the
+  /// word's length, up to `distance`: none for 1–2 characters (prefix only,
+  /// so `x` does not match every document), 1 for 3–5, 2 for longer words.
+  /// Exact-match fields always match exactly, even when listed in `fields`
+  /// or named with `field:`, so `id:n1` finds only `n1`. Words with an
+  /// explicit `field:` prefix for a field outside the default fields stay
+  /// exact too.
+  ///
+  /// `offset + limit` must be at most 100,000; `limit = 0` returns no hits.
+  ///
+  /// `select` limits which stored fields each hit returns; `None` returns
+  /// all of them. It does not change which fields are searched (that is
+  /// `fields`), nor the scores or order. Leave large fields out of result
+  /// lists, so their text is not sent to Dart. See `get_by_id` before
+  /// upserting such a document.
+  ///
+  /// `snippets` asks for a short excerpt of each listed field around the
+  /// matched words, with those words marked (see [`FieldSnippet`]). Fuzzy
+  /// and prefix matches are marked too, so `meet` marks `meeting`. A field
+  /// gets a snippet only when the query searched it (as a default field or
+  /// with `field:`) and the hit contains a matched word in it; words after
+  /// `-` / `NOT` are never marked. A snippet field does not need to be in
+  /// `select`, so a long field can be left out of `doc_json` and only its
+  /// excerpt sent to Dart.
   Future<List<IndexHit>> search({
     required String query,
     required List<String> fields,
     required BigInt offset,
     required BigInt limit,
     FuzzyOptions? fuzzy,
+    List<String>? select,
+    List<SnippetField>? snippets,
+    QuerySyntax? syntax,
   }) => RustLib.instance.api.crateApiTantivyIndexTantivyIndexSearch(
     that: this,
     query: query,
@@ -3133,6 +3631,9 @@ class TantivyIndexImpl extends RustOpaque implements TantivyIndex {
     offset: offset,
     limit: limit,
     fuzzy: fuzzy,
+    select: select,
+    snippets: snippets,
+    syntax: syntax,
   );
 
   /// Inserts or replaces (by id) documents given as JSON objects.
@@ -3145,4 +3646,9 @@ class TantivyIndexImpl extends RustOpaque implements TantivyIndex {
         docsJson: docsJson,
         commit: commit,
       );
+
+  /// True if `open` cleared and rebuilt the index (see [`IndexOptions::reset_on_schema_change`]).
+  /// Keeps the original open state across same-process reuses (e.g. hot restart).
+  bool wasReset() =>
+      RustLib.instance.api.crateApiTantivyIndexTantivyIndexWasReset(that: this);
 }

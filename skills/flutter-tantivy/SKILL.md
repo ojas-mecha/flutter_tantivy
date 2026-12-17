@@ -6,7 +6,7 @@ description: >-
   Use when adding local full-text search, CJK (Korean/Chinese/Japanese) N-gram search,
   18-language stemming, typo-tolerant fuzzy search, regex or regex-phrase search,
   More-Like-This similar document recommendations, prefix autocomplete suggestions,
-  or highlighted search snippets in a Flutter app.
+  highlighted search snippets, or indexes with a custom schema (TantivyIndex) in a Flutter app.
 ---
 
 # Flutter Tantivy Skill (`flutter_tantivy`)
@@ -86,7 +86,35 @@ When `enableSnippet: true` is passed to search functions, each `SearchResult` in
 
 ---
 
-## 5. Additional References & Templates
+## 5. Custom Schemas with `TantivyIndex`
 
-- For full function signatures and data classes, read [references/api-reference.md](./references/api-reference.md).
+Sections 1–4 use one global index with fixed fields (`id`, `title`, `text`). When the app needs **its own fields** (tags, dates, flags, sorting) or **more than one index**, use `TantivyIndex` instead:
+
+1. Define a `SchemaDef` (`idField` must be a Text field with `indexed: true, tokenized: false`). Mark text you search as `tokenized: true`, ids/tags/enums as `tokenized: false`, and fields you sort by as `fast: true`.
+2. `final index = await TantivyIndex.open(dirPath: '<app dir>/search/v1', schema: schema, options: const IndexOptions());` after `await RustLib.init()`.
+3. Write with `upsertMaps([...])` or `batch((b) { ... })` — one call for many documents, never one call per document in a loop.
+4. Read with `getMap` / `listMaps`, search with `searchMaps` or `searchHits`.
+   - Search box input: pass the text as typed (the default `QuerySyntax.plain` accepts anything: `it's`, `10:30`, `"`) and `fuzzy: const FuzzyOptions()` (prefix + typos; 1–2 letter words match prefixes only). Use `syntax: QuerySyntax.lenient` only when the app wants `field:word` / `"phrase"` / `-word` syntax.
+   - Page with `offset` / `limit`; `offset + limit` must stay ≤ 100,000.
+   - Result lists: pass `select: [...]` with only the fields the list shows, and `snippets: [SnippetField(field: 'content')]` for a highlighted excerpt instead of the full text. Render with `hit.snippets['content']?.toTextSpan(highlightStyle: ...)`.
+   - Never upsert a map read with `select`: the missing fields would be lost.
+
+### Schema changes (read before changing a `SchemaDef`)
+
+- Tantivy cannot change an existing index's schema. Adding, removing or renaming a field, or changing any field option, makes `open` fail with an error listing the changes (`added: tags; changed: ...`). Reordering fields is fine.
+- `IndexOptions(resetOnSchemaChange: true)` deletes and recreates the index on a schema change, corruption or incompatible format (never on permission, disk or I/O errors). Enable it **only when every document can be rebuilt from the app's source data**, and always handle the reset:
+  ```dart
+  if (index.wasReset()) {
+    debugPrint('search index reset: ${index.resetReason()}');
+    await index.upsertMaps(await loadAllFromSource());
+  }
+  ```
+- If the index is the only place some data lives (e.g. a user flag not saved elsewhere), keep `resetOnSchemaChange: false` and migrate to a new folder (`.../v2`): copy stored documents from the old index, then delete the old folder. Better still, store that data in the source of truth too.
+- Tokenized fields use Tantivy's `default` tokenizer: test with the app's languages (emoji are not indexed; Hindi words with a virama are split, so prefix/typo matching does not work on them).
+
+---
+
+## 6. Additional References & Templates
+
+- For full function signatures and data classes, read [references/api-reference.md](./references/api-reference.md) (`TantivyIndex` is in its last section).
 - For a production-ready repository wrapper pattern, read [examples/search_repository.dart](./examples/search_repository.dart).

@@ -7,10 +7,11 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `build_schema`, `commit_and_reload`, `doc_to_json`, `field`, `id_term`, `is_lock_error`, `load`, `open_on_disk`, `searcher`, `validate`, `with_writer`, `writer_memory_bytes`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Inner`, `SchemaMismatch`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `add_term`, `between`, `build_schema`, `check_window`, `collect_terms`, `commit_and_reload`, `describe_field`, `doc_to_json`, `escape_plain`, `field`, `fields`, `fragment_start`, `fuzzify`, `id_term`, `index_is_unusable`, `is_empty`, `is_full_text`, `is_lock_error`, `is_tantivy_file`, `levenshtein`, `load`, `lock_open`, `lock_writer`, `matches`, `open_on_disk`, `parse_query`, `remove_index_files`, `searcher`, `snippet_fields`, `snippet_plans`, `snippet`, `to_json`, `utf16_ranges`, `validate`, `with_writer`, `word_distance`, `writer_memory_bytes`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `FieldTerms`, `Inner`, `SchemaMismatch`, `SnippetPlan`, `WordMatcher`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `default`, `default`
+// These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `default`, `default`
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<TantivyIndex>>
 abstract class TantivyIndex implements RustOpaqueInterface {
@@ -47,16 +48,26 @@ abstract class TantivyIndex implements RustOpaqueInterface {
   /// Deletes documents by id. Commits when `commit` is true.
   Future<void> delete({required List<String> ids, required bool commit});
 
-  /// Returns the document with this id as JSON, if any.
-  Future<String?> getById({required String id});
+  /// Returns the document with this id as JSON, if any. `select` limits
+  /// which stored fields are returned; `None` returns all of them.
+  ///
+  /// Do not upsert a document read with `select`: an upsert replaces the
+  /// whole document, so the fields left out would be lost.
+  Future<String?> getById({required String id, List<String>? select});
 
   /// Lists all documents ordered by a fast field (or index order when
-  /// `order_by` is None). `limit = 0` returns no documents.
+  /// `order_by` is None). `offset + limit` must be at most 100,000;
+  /// `limit = 0` returns no documents.
+  ///
+  /// `select` limits which stored fields are returned; `None` returns all of
+  /// them. Leave large fields out when showing a list, so their text is not
+  /// sent to Dart. See `get_by_id` before upserting such a document.
   Future<List<String>> list({
     String? orderBy,
     required bool descending,
     required BigInt offset,
     required BigInt limit,
+    List<String>? select,
   });
 
   /// Opens (or creates) the index in `dir_path` with `schema`.
@@ -67,7 +78,8 @@ abstract class TantivyIndex implements RustOpaqueInterface {
   /// `writer_threads` of later calls are ignored until it is closed.
   ///
   /// See [`IndexOptions::reset_on_schema_change`] for what happens when the
-  /// index on disk has a different schema or cannot be read.
+  /// index on disk has a different schema or cannot be read, and
+  /// [`TantivyIndex::was_reset`] to find out whether it was reset.
   static Future<TantivyIndex> open({
     required String dirPath,
     required SchemaDef schema,
@@ -78,19 +90,55 @@ abstract class TantivyIndex implements RustOpaqueInterface {
     options: options,
   );
 
-  /// Full-text search, best match first. `fields` are the default fields for
-  /// terms without a `field:` prefix; empty = all indexed text fields.
+  /// Reason `open` reset the index (capped at 500 chars), or null/None otherwise.
+  /// For diagnostics only; message format is not stable.
+  String? resetReason();
+
+  /// Full-text search, best match first.
   ///
-  /// With `fuzzy`, words searched in those default fields also match typos
-  /// and (with `prefix`) word beginnings. Words with an explicit `field:`
-  /// prefix for a field outside the default fields stay exact. `limit = 0`
-  /// returns no hits.
+  /// `syntax` says how `query` is read; `None` = [`QuerySyntax::Plain`]:
+  /// plain words, so search-box text never fails, whatever it contains.
+  /// Pass `Lenient` or `Strict` for `field:word`, `"phrases"`, `-word`, ...
+  ///
+  /// `fields` are the fields searched by words without a `field:` prefix;
+  /// empty = all full-text fields (text with `tokenized: true`), or all
+  /// indexed text fields if there are none. Exact-match fields (ids, tags)
+  /// are then searched only with `field:` (`Lenient` / `Strict` syntax).
+  ///
+  /// With `fuzzy`, words searched in full-text default fields also match
+  /// typos and (with `prefix`) word beginnings. Typos allowed depend on the
+  /// word's length, up to `distance`: none for 1–2 characters (prefix only,
+  /// so `x` does not match every document), 1 for 3–5, 2 for longer words.
+  /// Exact-match fields always match exactly, even when listed in `fields`
+  /// or named with `field:`, so `id:n1` finds only `n1`. Words with an
+  /// explicit `field:` prefix for a field outside the default fields stay
+  /// exact too.
+  ///
+  /// `offset + limit` must be at most 100,000; `limit = 0` returns no hits.
+  ///
+  /// `select` limits which stored fields each hit returns; `None` returns
+  /// all of them. It does not change which fields are searched (that is
+  /// `fields`), nor the scores or order. Leave large fields out of result
+  /// lists, so their text is not sent to Dart. See `get_by_id` before
+  /// upserting such a document.
+  ///
+  /// `snippets` asks for a short excerpt of each listed field around the
+  /// matched words, with those words marked (see [`FieldSnippet`]). Fuzzy
+  /// and prefix matches are marked too, so `meet` marks `meeting`. A field
+  /// gets a snippet only when the query searched it (as a default field or
+  /// with `field:`) and the hit contains a matched word in it; words after
+  /// `-` / `NOT` are never marked. A snippet field does not need to be in
+  /// `select`, so a long field can be left out of `doc_json` and only its
+  /// excerpt sent to Dart.
   Future<List<IndexHit>> search({
     required String query,
     required List<String> fields,
     required BigInt offset,
     required BigInt limit,
     FuzzyOptions? fuzzy,
+    List<String>? select,
+    List<SnippetField>? snippets,
+    QuerySyntax? syntax,
   });
 
   /// Inserts or replaces (by id) documents given as JSON objects.
@@ -98,6 +146,10 @@ abstract class TantivyIndex implements RustOpaqueInterface {
   /// call (or use `apply`) rather than calling this in a loop: each commit
   /// writes to disk and creates a new segment.
   Future<void> upsert({required List<String> docsJson, required bool commit});
+
+  /// True if `open` cleared and rebuilt the index (see [`IndexOptions::reset_on_schema_change`]).
+  /// Keeps the original open state across same-process reuses (e.g. hot restart).
+  bool wasReset();
 }
 
 /// One field of a user-defined schema.
@@ -152,6 +204,48 @@ class FieldDef {
 /// Value type of a schema field.
 enum FieldKind { text, i64, u64, f64, bool }
 
+/// An excerpt of one field with its matched words marked.
+class FieldSnippet {
+  final String field;
+
+  /// The excerpt, or the whole value when `max_bytes` is 0.
+  final String text;
+
+  /// Matched words in `text`: sorted, not overlapping.
+  final List<HighlightRange> highlights;
+
+  /// The value has more text before / after the excerpt (show "…").
+  final bool truncatedStart;
+  final bool truncatedEnd;
+
+  const FieldSnippet({
+    required this.field,
+    required this.text,
+    required this.highlights,
+    required this.truncatedStart,
+    required this.truncatedEnd,
+  });
+
+  @override
+  int get hashCode =>
+      field.hashCode ^
+      text.hashCode ^
+      highlights.hashCode ^
+      truncatedStart.hashCode ^
+      truncatedEnd.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FieldSnippet &&
+          runtimeType == other.runtimeType &&
+          field == other.field &&
+          text == other.text &&
+          highlights == other.highlights &&
+          truncatedStart == other.truncatedStart &&
+          truncatedEnd == other.truncatedEnd;
+}
+
 /// Typo-tolerant / search-as-you-type matching for [`TantivyIndex::search`].
 /// Every field has a default, so Dart can write `FuzzyOptions()`.
 class FuzzyOptions {
@@ -187,15 +281,43 @@ class FuzzyOptions {
           transpositionCostOne == other.transpositionCostOne;
 }
 
+/// A highlighted part of [`FieldSnippet::text`], as UTF-16 offsets, so Dart
+/// can use them directly: `text.substring(start, end)`.
+class HighlightRange {
+  final int start;
+  final int end;
+
+  const HighlightRange({required this.start, required this.end});
+
+  @override
+  int get hashCode => start.hashCode ^ end.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HighlightRange &&
+          runtimeType == other.runtimeType &&
+          start == other.start &&
+          end == other.end;
+}
+
 /// A search hit. `doc_json` is the stored fields as a JSON object.
 class IndexHit {
   final double score;
   final String docJson;
 
-  const IndexHit({required this.score, required this.docJson});
+  /// One entry per requested snippet field that contains a matched word,
+  /// in request order. Empty when no snippets were requested.
+  final List<FieldSnippet> snippets;
+
+  const IndexHit({
+    required this.score,
+    required this.docJson,
+    required this.snippets,
+  });
 
   @override
-  int get hashCode => score.hashCode ^ docJson.hashCode;
+  int get hashCode => score.hashCode ^ docJson.hashCode ^ snippets.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -203,17 +325,28 @@ class IndexHit {
       other is IndexHit &&
           runtimeType == other.runtimeType &&
           score == other.score &&
-          docJson == other.docJson;
+          docJson == other.docJson &&
+          snippets == other.snippets;
 }
 
 /// Options for [`TantivyIndex::open`]. Every field has a default, so Dart can
 /// write `IndexOptions()` and override only what it needs.
 class IndexOptions {
-  /// What to do when the index on disk has a different schema or cannot be
-  /// read (corrupted):
-  /// - `true` deletes it and creates a fresh, empty one. Use only when the
-  ///   index can be rebuilt from a source of truth.
+  /// What to do when the index on disk has a different schema, is
+  /// corrupted, or was written in an incompatible format:
+  /// - `true` deletes the index files and creates a fresh, empty index. Use
+  ///   only when the index can be rebuilt from a source of truth.
   /// - `false` (default) returns an error and leaves the files untouched.
+  ///
+  /// Only tantivy's own files are deleted; other files in the directory are
+  /// kept. Any other error (permission denied, disk full, I/O failure,
+  /// index in use by another process) is returned and nothing is deleted.
+  /// After a reset, [`TantivyIndex::was_reset`] is true.
+  ///
+  /// Schemas match by field name and options (order ignored); any other
+  /// change requires rebuilding from source data. To preserve index-only
+  /// data, migrate into a new directory (e.g. `.../index/v2`), copy, then
+  /// delete the old one.
   final bool resetOnSchemaChange;
 
   /// Total writer memory budget in MB (1 MB = 1,000,000 bytes), shared by
@@ -246,6 +379,22 @@ class IndexOptions {
           writerThreads == other.writerThreads;
 }
 
+/// How [`TantivyIndex::search`] reads the query text.
+enum QuerySyntax {
+  /// Plain text, as typed in a search box (the default). Every character
+  /// is literal, so `it's`, `10:30`, `"`, `(` or `-` never act as syntax
+  /// and never cause an error. Hits match any of the words.
+  plain,
+
+  /// Query syntax (`title:word`, `"a phrase"`, `-word`, `AND` / `OR`,
+  /// `(...)`), but never an error: parts it cannot read are dropped.
+  lenient,
+
+  /// Query syntax; a syntax error or an unknown field is returned as an
+  /// error. For queries the app builds itself.
+  strict,
+}
+
 /// A user-defined schema.
 class SchemaDef {
   final List<FieldDef> fields;
@@ -266,4 +415,29 @@ class SchemaDef {
           runtimeType == other.runtimeType &&
           fields == other.fields &&
           idField == other.idField;
+}
+
+/// Asks [`TantivyIndex::search`] for a highlighted excerpt of one field.
+/// The field must be a stored, indexed, tokenized `Text` field.
+class SnippetField {
+  final String field;
+
+  /// Longest excerpt, in UTF-8 bytes (one byte per ASCII character; most
+  /// other scripts take 2–4 bytes per character). The excerpt is the
+  /// passage with the most matched words, cut at word boundaries.
+  /// Default 150. `0` returns the whole value, with every match marked.
+  final int maxBytes;
+
+  const SnippetField({required this.field, this.maxBytes = 150});
+
+  @override
+  int get hashCode => field.hashCode ^ maxBytes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SnippetField &&
+          runtimeType == other.runtimeType &&
+          field == other.field &&
+          maxBytes == other.maxBytes;
 }

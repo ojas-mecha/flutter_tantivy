@@ -482,6 +482,7 @@ version = "2026.10.17"
 dependencies = [
  "anyhow",
  "flutter_rust_bridge",
+ "levenshtein_automata",
  "once_cell",
  "serde_json",
  "tantivy",

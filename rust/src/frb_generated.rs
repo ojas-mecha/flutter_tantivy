@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 634366128;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1642542329;
 
 // Section: executor
 
@@ -394,6 +394,7 @@ fn wire__crate__api__tantivy_index__TantivyIndex_get_by_id_impl(
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<TantivyIndex>,
             >>::sse_decode(&mut deserializer);
             let api_id = <String>::sse_decode(&mut deserializer);
+            let api_select = <Option<Vec<String>>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -415,6 +416,7 @@ fn wire__crate__api__tantivy_index__TantivyIndex_get_by_id_impl(
                         let output_ok = crate::api::tantivy_index::TantivyIndex::get_by_id(
                             &*api_that_guard,
                             api_id,
+                            api_select,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -452,6 +454,7 @@ fn wire__crate__api__tantivy_index__TantivyIndex_list_impl(
             let api_descending = <bool>::sse_decode(&mut deserializer);
             let api_offset = <usize>::sse_decode(&mut deserializer);
             let api_limit = <usize>::sse_decode(&mut deserializer);
+            let api_select = <Option<Vec<String>>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -476,6 +479,7 @@ fn wire__crate__api__tantivy_index__TantivyIndex_list_impl(
                             api_descending,
                             api_offset,
                             api_limit,
+                            api_select,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -526,6 +530,54 @@ fn wire__crate__api__tantivy_index__TantivyIndex_open_impl(
         },
     )
 }
+fn wire__crate__api__tantivy_index__TantivyIndex_reset_reason_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "TantivyIndex_reset_reason",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<TantivyIndex>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(
+                    crate::api::tantivy_index::TantivyIndex::reset_reason(&*api_that_guard),
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__tantivy_index__TantivyIndex_search_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -557,6 +609,12 @@ fn wire__crate__api__tantivy_index__TantivyIndex_search_impl(
             let api_limit = <usize>::sse_decode(&mut deserializer);
             let api_fuzzy =
                 <Option<crate::api::tantivy_index::FuzzyOptions>>::sse_decode(&mut deserializer);
+            let api_select = <Option<Vec<String>>>::sse_decode(&mut deserializer);
+            let api_snippets = <Option<Vec<crate::api::tantivy_index::SnippetField>>>::sse_decode(
+                &mut deserializer,
+            );
+            let api_syntax =
+                <Option<crate::api::tantivy_index::QuerySyntax>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
@@ -582,6 +640,9 @@ fn wire__crate__api__tantivy_index__TantivyIndex_search_impl(
                             api_offset,
                             api_limit,
                             api_fuzzy,
+                            api_select,
+                            api_snippets,
+                            api_syntax,
                         )?;
                         std::result::Result::Ok(output_ok)
                     })(),
@@ -644,6 +705,54 @@ fn wire__crate__api__tantivy_index__TantivyIndex_upsert_impl(
                     })(),
                 )
             }
+        },
+    )
+}
+fn wire__crate__api__tantivy_index__TantivyIndex_was_reset_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "TantivyIndex_was_reset",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<TantivyIndex>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(crate::api::tantivy_index::TantivyIndex::was_reset(
+                    &*api_that_guard,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1681,6 +1790,25 @@ impl SseDecode for crate::api::tantivy_index::FieldKind {
     }
 }
 
+impl SseDecode for crate::api::tantivy_index::FieldSnippet {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field = <String>::sse_decode(deserializer);
+        let mut var_text = <String>::sse_decode(deserializer);
+        let mut var_highlights =
+            <Vec<crate::api::tantivy_index::HighlightRange>>::sse_decode(deserializer);
+        let mut var_truncatedStart = <bool>::sse_decode(deserializer);
+        let mut var_truncatedEnd = <bool>::sse_decode(deserializer);
+        return crate::api::tantivy_index::FieldSnippet {
+            field: var_field,
+            text: var_text,
+            highlights: var_highlights,
+            truncated_start: var_truncatedStart,
+            truncated_end: var_truncatedEnd,
+        };
+    }
+}
+
 impl SseDecode for crate::api::tantivy_index::FuzzyOptions {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1691,6 +1819,18 @@ impl SseDecode for crate::api::tantivy_index::FuzzyOptions {
             distance: var_distance,
             prefix: var_prefix,
             transposition_cost_one: var_transpositionCostOne,
+        };
+    }
+}
+
+impl SseDecode for crate::api::tantivy_index::HighlightRange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_start = <u32>::sse_decode(deserializer);
+        let mut var_end = <u32>::sse_decode(deserializer);
+        return crate::api::tantivy_index::HighlightRange {
+            start: var_start,
+            end: var_end,
         };
     }
 }
@@ -1707,9 +1847,12 @@ impl SseDecode for crate::api::tantivy_index::IndexHit {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_score = <f32>::sse_decode(deserializer);
         let mut var_docJson = <String>::sse_decode(deserializer);
+        let mut var_snippets =
+            <Vec<crate::api::tantivy_index::FieldSnippet>>::sse_decode(deserializer);
         return crate::api::tantivy_index::IndexHit {
             score: var_score,
             doc_json: var_docJson,
+            snippets: var_snippets,
         };
     }
 }
@@ -1811,6 +1954,34 @@ impl SseDecode for Vec<crate::api::tantivy_index::FieldDef> {
     }
 }
 
+impl SseDecode for Vec<crate::api::tantivy_index::FieldSnippet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::tantivy_index::FieldSnippet>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::tantivy_index::HighlightRange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::tantivy_index::HighlightRange>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::tantivy_index::IndexHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1844,6 +2015,20 @@ impl SseDecode for Vec<crate::api::tantivy_api::SearchResult> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::tantivy_api::SearchResult>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::tantivy_index::SnippetField> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::tantivy_index::SnippetField>::sse_decode(
                 deserializer,
             ));
         }
@@ -1938,6 +2123,19 @@ impl SseDecode for Option<crate::api::tantivy_index::FuzzyOptions> {
     }
 }
 
+impl SseDecode for Option<crate::api::tantivy_index::QuerySyntax> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::tantivy_index::QuerySyntax>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::tantivy_api::TextRange> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1995,6 +2193,30 @@ impl SseDecode for Option<usize> {
     }
 }
 
+impl SseDecode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<String>>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::tantivy_index::SnippetField>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<crate::api::tantivy_index::SnippetField>>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<Vec<crate::api::tantivy_api::TextRange>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2005,6 +2227,19 @@ impl SseDecode for Option<Vec<crate::api::tantivy_api::TextRange>> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for crate::api::tantivy_index::QuerySyntax {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::tantivy_index::QuerySyntax::Plain,
+            1 => crate::api::tantivy_index::QuerySyntax::Lenient,
+            2 => crate::api::tantivy_index::QuerySyntax::Strict,
+            _ => unreachable!("Invalid variant for QuerySyntax: {}", inner),
+        };
     }
 }
 
@@ -2051,6 +2286,18 @@ impl SseDecode for crate::api::tantivy_api::SearchResult {
             title_snippet: var_titleSnippet,
             fragment_range: var_fragmentRange,
             highlighted_ranges: var_highlightedRanges,
+        };
+    }
+}
+
+impl SseDecode for crate::api::tantivy_index::SnippetField {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field = <String>::sse_decode(deserializer);
+        let mut var_maxBytes = <u32>::sse_decode(deserializer);
+        return crate::api::tantivy_index::SnippetField {
+            field: var_field,
+            max_bytes: var_maxBytes,
         };
     }
 }
@@ -2169,94 +2416,94 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__tantivy_index__TantivyIndex_search_impl(
+        11 => wire__crate__api__tantivy_index__TantivyIndex_search_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__tantivy_index__TantivyIndex_upsert_impl(
+        12 => wire__crate__api__tantivy_index__TantivyIndex_upsert_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__tantivy_api__add_document_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__tantivy_api__add_document_no_commit_impl(
+        14 => wire__crate__api__tantivy_api__add_document_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__tantivy_api__add_document_no_commit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__tantivy_api__add_documents_batch_impl(
+        16 => wire__crate__api__tantivy_api__add_documents_batch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__tantivy_api__delete_all_documents_impl(
+        19 => wire__crate__api__tantivy_api__delete_all_documents_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => {
+        20 => {
             wire__crate__api__tantivy_api__delete_document_impl(port, ptr, rust_vec_len, data_len)
         }
-        19 => wire__crate__api__tantivy_api__delete_document_no_commit_impl(
+        21 => wire__crate__api__tantivy_api__delete_document_no_commit_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__tantivy_api__delete_documents_batch_impl(
+        22 => wire__crate__api__tantivy_api__delete_documents_batch_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        28 => {
+        27 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        30 => {
             wire__crate__api__tantivy_api__search_documents_impl(port, ptr, rust_vec_len, data_len)
         }
-        29 => wire__crate__api__tantivy_api__search_documents_exists_impl(
+        31 => wire__crate__api__tantivy_api__search_documents_exists_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__tantivy_api__search_documents_fuzzy_impl(
+        32 => wire__crate__api__tantivy_api__search_documents_fuzzy_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__tantivy_api__search_documents_lenient_impl(
+        33 => wire__crate__api__tantivy_api__search_documents_lenient_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__tantivy_api__search_documents_regex_impl(
+        34 => wire__crate__api__tantivy_api__search_documents_regex_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__tantivy_api__search_documents_regex_phrase_impl(
+        35 => wire__crate__api__tantivy_api__search_documents_regex_phrase_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        34 => wire__crate__api__tantivy_api__search_similar_documents_impl(
+        36 => wire__crate__api__tantivy_api__search_similar_documents_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__tantivy_api__suggest_terms_impl(port, ptr, rust_vec_len, data_len),
-        36 => {
+        37 => wire__crate__api__tantivy_api__suggest_terms_impl(port, ptr, rust_vec_len, data_len),
+        38 => {
             wire__crate__api__tantivy_api__update_document_impl(port, ptr, rust_vec_len, data_len)
         }
         _ => unreachable!(),
@@ -2272,16 +2519,26 @@ fn pde_ffi_dispatcher_sync_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         5 => wire__crate__api__tantivy_index__TantivyIndex_count_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__tantivy_api__close_tantivy_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__tantivy_api__commit_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__tantivy_api__get_document_by_id_impl(ptr, rust_vec_len, data_len),
-        22 => {
+        10 => wire__crate__api__tantivy_index__TantivyIndex_reset_reason_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        13 => wire__crate__api__tantivy_index__TantivyIndex_was_reset_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        17 => wire__crate__api__tantivy_api__close_tantivy_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__tantivy_api__commit_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__tantivy_api__get_document_by_id_impl(ptr, rust_vec_len, data_len),
+        24 => {
             wire__crate__api__tantivy_api__get_index_space_usage_impl(ptr, rust_vec_len, data_len)
         }
-        23 => wire__crate__api__tantivy_api__get_num_docs_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__tantivy_api__init_tantivy_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__tantivy_api__list_index_segment_files_impl(
+        25 => wire__crate__api__tantivy_api__get_num_docs_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__tantivy_api__init_tantivy_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__tantivy_api__list_index_segment_files_impl(
             ptr,
             rust_vec_len,
             data_len,
@@ -2379,6 +2636,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::FieldKind>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::FieldSnippet {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.field.into_into_dart().into_dart(),
+            self.text.into_into_dart().into_dart(),
+            self.highlights.into_into_dart().into_dart(),
+            self.truncated_start.into_into_dart().into_dart(),
+            self.truncated_end.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::tantivy_index::FieldSnippet
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::FieldSnippet>
+    for crate::api::tantivy_index::FieldSnippet
+{
+    fn into_into_dart(self) -> crate::api::tantivy_index::FieldSnippet {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::FuzzyOptions {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2401,11 +2682,33 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::FuzzyOptions>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::HighlightRange {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.start.into_into_dart().into_dart(),
+            self.end.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::tantivy_index::HighlightRange
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::HighlightRange>
+    for crate::api::tantivy_index::HighlightRange
+{
+    fn into_into_dart(self) -> crate::api::tantivy_index::HighlightRange {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::IndexHit {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.score.into_into_dart().into_dart(),
             self.doc_json.into_into_dart().into_dart(),
+            self.snippets.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2495,6 +2798,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_api::LenientSearchRes
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::QuerySyntax {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Plain => 0.into_dart(),
+            Self::Lenient => 1.into_dart(),
+            Self::Strict => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::tantivy_index::QuerySyntax
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::QuerySyntax>
+    for crate::api::tantivy_index::QuerySyntax
+{
+    fn into_into_dart(self) -> crate::api::tantivy_index::QuerySyntax {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::SchemaDef {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2558,6 +2883,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_api::SearchResult>
     for crate::api::tantivy_api::SearchResult
 {
     fn into_into_dart(self) -> crate::api::tantivy_api::SearchResult {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::tantivy_index::SnippetField {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.field.into_into_dart().into_dart(),
+            self.max_bytes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::tantivy_index::SnippetField
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::tantivy_index::SnippetField>
+    for crate::api::tantivy_index::SnippetField
+{
+    fn into_into_dart(self) -> crate::api::tantivy_index::SnippetField {
         self
     }
 }
@@ -2690,12 +3036,31 @@ impl SseEncode for crate::api::tantivy_index::FieldKind {
     }
 }
 
+impl SseEncode for crate::api::tantivy_index::FieldSnippet {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.field, serializer);
+        <String>::sse_encode(self.text, serializer);
+        <Vec<crate::api::tantivy_index::HighlightRange>>::sse_encode(self.highlights, serializer);
+        <bool>::sse_encode(self.truncated_start, serializer);
+        <bool>::sse_encode(self.truncated_end, serializer);
+    }
+}
+
 impl SseEncode for crate::api::tantivy_index::FuzzyOptions {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u8>::sse_encode(self.distance, serializer);
         <bool>::sse_encode(self.prefix, serializer);
         <bool>::sse_encode(self.transposition_cost_one, serializer);
+    }
+}
+
+impl SseEncode for crate::api::tantivy_index::HighlightRange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.start, serializer);
+        <u32>::sse_encode(self.end, serializer);
     }
 }
 
@@ -2711,6 +3076,7 @@ impl SseEncode for crate::api::tantivy_index::IndexHit {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <f32>::sse_encode(self.score, serializer);
         <String>::sse_encode(self.doc_json, serializer);
+        <Vec<crate::api::tantivy_index::FieldSnippet>>::sse_encode(self.snippets, serializer);
     }
 }
 
@@ -2778,6 +3144,26 @@ impl SseEncode for Vec<crate::api::tantivy_index::FieldDef> {
     }
 }
 
+impl SseEncode for Vec<crate::api::tantivy_index::FieldSnippet> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::tantivy_index::FieldSnippet>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::tantivy_index::HighlightRange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::tantivy_index::HighlightRange>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::tantivy_index::IndexHit> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2804,6 +3190,16 @@ impl SseEncode for Vec<crate::api::tantivy_api::SearchResult> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::tantivy_api::SearchResult>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::tantivy_index::SnippetField> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::tantivy_index::SnippetField>::sse_encode(item, serializer);
         }
     }
 }
@@ -2878,6 +3274,16 @@ impl SseEncode for Option<crate::api::tantivy_index::FuzzyOptions> {
     }
 }
 
+impl SseEncode for Option<crate::api::tantivy_index::QuerySyntax> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::tantivy_index::QuerySyntax>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::tantivy_api::TextRange> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2928,6 +3334,26 @@ impl SseEncode for Option<usize> {
     }
 }
 
+impl SseEncode for Option<Vec<String>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<String>>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<Vec<crate::api::tantivy_index::SnippetField>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<crate::api::tantivy_index::SnippetField>>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<Vec<crate::api::tantivy_api::TextRange>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2935,6 +3361,23 @@ impl SseEncode for Option<Vec<crate::api::tantivy_api::TextRange>> {
         if let Some(value) = self {
             <Vec<crate::api::tantivy_api::TextRange>>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::api::tantivy_index::QuerySyntax {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::tantivy_index::QuerySyntax::Plain => 0,
+                crate::api::tantivy_index::QuerySyntax::Lenient => 1,
+                crate::api::tantivy_index::QuerySyntax::Strict => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -2966,6 +3409,14 @@ impl SseEncode for crate::api::tantivy_api::SearchResult {
             self.highlighted_ranges,
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::tantivy_index::SnippetField {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.field, serializer);
+        <u32>::sse_encode(self.max_bytes, serializer);
     }
 }
 

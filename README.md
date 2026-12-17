@@ -17,6 +17,7 @@ A Flutter plugin for full-text search powered by [Tantivy 0.26.2](https://github
 - 💡 **Rich Snippets & Byte Ranges**: Extract HTML-formatted highlighted snippets (`snippet`, `titleSnippet`) along with fragment byte ranges (`fragmentRange`) and highlight offsets (`highlightedRanges`)
 - 📊 **Index Space Usage & Segment Inspection**: Inspect per-component storage metrics (`getIndexSpaceUsage`) and active segment files (`listIndexSegmentFiles`)
 - 🤖 **AI Agent Skill Ready**: Bundled `skills/flutter-tantivy` skill package for AI coding assistants (Antigravity, Gemini CLI, Claude Code, Cursor)
+- 🧩 **Custom Schemas (`TantivyIndex`)**: Define your own fields from Dart and open independent indexes, with batch writes, field selection, fuzzy search-as-you-type and highlighted snippets
 - 📱 **Cross-Platform**: Supports Android, iOS, macOS, Linux, and Windows
 
 ## Installation
@@ -224,6 +225,138 @@ await deleteAllDocuments();
 closeTantivy();
 ```
 
+## Custom Schemas (`TantivyIndex`)
+
+The functions above share one global index with a fixed schema (`id`, `title`, `text`). `TantivyIndex` lets an app define its own fields and open any number of independent indexes, each in its own folder. Documents are passed as maps (JSON objects).
+
+### 1. Define a schema and open the index
+
+```dart
+const schema = SchemaDef(
+  idField: 'id', // must be a Text field with indexed: true, tokenized: false
+  fields: [
+    FieldDef(name: 'id', kind: FieldKind.text, stored: true, indexed: true, tokenized: false, fast: false),
+    FieldDef(name: 'title', kind: FieldKind.text, stored: true, indexed: true, tokenized: true, fast: false),
+    FieldDef(name: 'content', kind: FieldKind.text, stored: true, indexed: true, tokenized: true, fast: false),
+    FieldDef(name: 'tag', kind: FieldKind.text, stored: true, indexed: true, tokenized: false, fast: true),
+    FieldDef(name: 'updated_at', kind: FieldKind.i64, stored: true, indexed: false, tokenized: false, fast: true),
+  ],
+);
+
+await RustLib.init();
+final index = await TantivyIndex.open(
+  dirPath: '${dir.path}/search/v1',
+  schema: schema,
+  options: const IndexOptions(), // see "Schema changes and resets" below
+);
+```
+
+| Option | Meaning |
+| :--- | :--- |
+| `kind` | `text`, `i64`, `u64`, `f64` or `bool` |
+| `stored` | Returned when documents are read back |
+| `indexed` | Searchable / filterable |
+| `tokenized` | Text only. `true` = full-text search (split into words); `false` = exact match (ids, tags, enums) |
+| `fast` | Columnar storage; required to sort by the field |
+
+Tokenized text fields use Tantivy's `default` tokenizer (split on non-alphanumeric characters, lowercase, words over 40 bytes dropped). Test it with your languages: for example, emoji are not indexed, and Hindi words that contain a virama (्) are split into parts.
+
+Opening a folder that is already open in this process returns the same index, so Flutter hot restart is safe. Call `await index.close()` to release it.
+
+### 2. Write documents
+
+```dart
+// Insert or replace by id, one commit for the whole list.
+await index.upsertMaps([
+  {'id': 'n1', 'title': 'Weekly meeting', 'content': '...', 'tag': 'work', 'updated_at': 1734400000},
+]);
+
+// Deletes and upserts in one call and one commit; nothing is written if any document is invalid.
+await index.batch((b) {
+  for (final note in changed) b.upsert(note.toMap());
+  for (final id in removed) b.delete(id);
+});
+```
+
+Pass many documents in one call instead of calling `upsertMaps` in a loop: every commit writes to disk and creates a new segment.
+
+### 3. Read and search
+
+```dart
+final doc = await index.getMap('n1', select: ['id', 'title']);
+final recent = await index.listMaps(orderBy: 'updated_at', limit: 50, select: ['id', 'title']);
+
+// Search-as-you-type: `meet` also matches "meeting", `meating` matches "meeting".
+final hits = await index.searchHits(
+  input,
+  fields: ['title', 'content'],
+  fuzzy: const FuzzyOptions(),
+  select: ['id', 'title'],                          // content is not sent to Dart...
+  snippets: [const SnippetField(field: 'content')], // ...only a highlighted excerpt of it
+);
+for (final hit in hits) {
+  final excerpt = hit.snippets['content'];          // null when content has no match
+  // Text.rich(excerpt!.toTextSpan(highlightStyle: const TextStyle(fontWeight: FontWeight.bold)))
+}
+```
+
+- `select` limits which stored fields are returned. Do not upsert a map read with `select`: an upsert replaces the whole document, so the fields left out would be lost.
+- Snippets mark fuzzy and prefix matches too. `SnippetField(maxBytes: 0)` returns the whole value with every match marked. Highlight ranges are UTF-16 offsets, ready for `String.substring`.
+- `searchMaps` returns `(score, map)` records when no snippets are needed.
+- The query is plain text by default, so any search-box input works (`it's`, `10:30`, an unclosed `"`). Pass `syntax: QuerySyntax.lenient` for the [query syntax](#query-syntax) below, or `QuerySyntax.strict` to get syntax errors back.
+- With `fuzzy`, words of 1–2 letters match word beginnings only, so the first keystroke does not match everything. `offset + limit` must be at most 100,000.
+
+### 4. Schema changes and resets
+
+**Tantivy cannot change the schema of an existing index.** Adding, removing or renaming a field, or changing any of its options (`kind`, `stored`, `indexed`, `tokenized`, `fast`), means the index has to be rebuilt from the app's own data. Changing the order of `fields` is not a change.
+
+What `open` does in each case:
+
+| Situation | `resetOnSchemaChange: false` (default) | `resetOnSchemaChange: true` |
+| :--- | :--- | :--- |
+| Same fields, maybe in another order | Opens the index | Opens the index |
+| Schema changed | Error that lists the changes; files untouched | Deletes the index and creates an empty one |
+| Index corrupted or in an incompatible format | Error; files untouched | Deletes the index and creates an empty one |
+| Permission denied, disk full, I/O error | Error; files untouched | Error; files untouched |
+| Index in use by another process | Error ("is in use"); files untouched | Error ("is in use"); files untouched |
+
+A reset deletes only Tantivy's own files; other files in the folder are kept. A schema mismatch error looks like:
+
+```
+index was created with a different schema: added: tags; changed: is_pinned (Bool stored → Bool stored fast)
+```
+
+**Enable `resetOnSchemaChange` only when everything in the index can be rebuilt** from a source of truth (files, a database, a server). Never enable it if the index is the only copy of some data, such as a flag the user set that is stored nowhere else: a reset would delete it.
+
+**After `open`, check whether a reset happened and rebuild:**
+
+```dart
+final index = await TantivyIndex.open(
+  dirPath: indexDir,
+  schema: schema,
+  options: const IndexOptions(resetOnSchemaChange: true),
+);
+if (index.wasReset()) {
+  log('search index was reset: ${index.resetReason()}');
+  await index.upsertMaps(await loadAllDocumentsFromSource());
+}
+```
+
+**If the index holds data you cannot rebuild,** keep `resetOnSchemaChange: false` and migrate instead: use one folder per schema version, copy the documents across, then delete the old folder.
+
+```dart
+final next = await TantivyIndex.open(dirPath: '$base/v2', schema: schemaV2, options: const IndexOptions());
+if (next.count() == BigInt.zero && Directory('$base/v1').existsSync()) {
+  final old = await TantivyIndex.open(dirPath: '$base/v1', schema: schemaV1, options: const IndexOptions());
+  final docs = await old.listMaps(limit: old.count().toInt()); // every stored field
+  await next.upsertMaps([for (final d in docs) {...d, 'tags': ''}]); // fill new fields here
+  await old.close();
+  Directory('$base/v1').deleteSync(recursive: true);
+}
+```
+
+Only stored fields can be copied this way; a field that is indexed but not stored has to come from the source data.
+
 ## API Reference
 
 ### Initialization & Diagnostics
@@ -258,9 +391,19 @@ closeTantivy();
 - `searchDocumentsExists({required String fieldName, required BigInt topK, BigInt? offset})` - Match documents where `fieldName` (`id`, `title`, or `text`) has a non-null value
 - `suggestTerms({required String prefix, BigInt? limit, bool? includeTitle})` - Stream prefix suggestions and document frequencies from the term dictionary
 
+### Custom Schema Index (`TantivyIndex`)
+
+- `TantivyIndex.open({required String dirPath, required SchemaDef schema, required IndexOptions options})` - Open or create an index with your own schema (see [Schema changes and resets](#4-schema-changes-and-resets))
+- `wasReset()` / `resetReason()` - Whether `open` deleted and recreated the index, and why
+- `upsertMaps(docs)` / `batch((b) {...})` - Insert/replace and delete documents in one commit
+- `getMap(id, {select})` / `listMaps({orderBy, descending, offset, limit, select})` - Read documents, optionally only some fields
+- `searchMaps(query, {fields, offset, limit, fuzzy, select, syntax})` - Search, returning `(score, map)` records
+- `searchHits(query, {fields, offset, limit, fuzzy, select, snippets, syntax})` - Search with highlighted snippets (`SearchHit`, `FieldSnippet.toTextSpan()`)
+- `count()`, `commit()`, `clear()`, `close()`
+
 ## Query Syntax
 
-Tantivy supports a rich query syntax matching across `title` and `text`:
+Tantivy supports a rich query syntax matching across `title` and `text` (for `TantivyIndex`, pass `syntax: QuerySyntax.lenient` or `strict`; terms then match the `fields` you search):
 
 - **Term search**: `flutter`
 - **Phrase & Slop search**: `"flutter framework"`, `"flutter toolkit"~2`

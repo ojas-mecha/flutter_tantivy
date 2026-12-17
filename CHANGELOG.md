@@ -11,6 +11,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Atomic batch writes (`apply` / `batch`)**: Run deletes and upserts in one FFI call with a single commit (rolls back/writes nothing on invalid input).
 - **Index configuration (`IndexOptions`)**: Configure `resetOnSchemaChange`, `writerMemoryMb`, and `writerThreads` at `open()`.
 - **Fuzzy & prefix search (`FuzzyOptions`)**: Optional typo-tolerant and search-as-you-type matching on `search` and `searchMaps`.
+- **Field selection (`select`)**: `getById`, `list`, `search`, `getMap`, `listMaps` and `searchMaps` can return only the named fields, so large stored text is not sent to Dart when it is not needed.
+- **Search snippets (`snippets`, `searchHits`)**: `search` can return a highlighted excerpt of chosen text fields (`SnippetField`, default 150 bytes, `maxBytes: 0` for the whole value). Fuzzy and prefix matches are highlighted too (`meet` marks "meeting"). Each `FieldSnippet` gives the text, UTF-16 highlight ranges ready for Dart strings, and whether text was cut before or after. `searchHits` returns hits with snippets by field name, and `FieldSnippet.toTextSpan()` / `pieces` render them. A long field can be left out of `select` and only its excerpt sent to Dart.
+- **Query syntax modes (`QuerySyntax`)**: `search`, `searchMaps` and `searchHits` take `syntax`: `plain` (default; every character is literal, so search-box text never fails), `lenient` (query syntax, never an error) or `strict` (syntax errors are returned).
+- **Reset reporting (`wasReset`, `resetReason`)**: After `open`, tell whether the index was deleted and recreated (`resetOnSchemaChange`) and why, so the app can rebuild it from its own data.
+
+### Changed
+- **Search text is plain by default**: `search` no longer reads its query as query syntax unless `syntax` says so. Before, typing `it's`, `10:30`, an unclosed `"` or `(`, `meeting:` or `a AND` made `search` throw. Pass `syntax: QuerySyntax.lenient` to keep `field:word`, phrases and `-word`.
+- **Typo tolerance follows word length**: with `fuzzy`, words of 1–2 characters allow no typos (prefix only), 3–5 characters at most 1, longer words up to `distance`. Before, a one-letter query such as `x` matched every document. Snippets highlight the same words.
+- **Schema comparison ignores field order**: Reordering `SchemaDef.fields` no longer counts as a different schema, so it no longer resets or refuses to open the index. Adding, removing or renaming a field, or changing any of its options, still does: tantivy cannot change an existing index's schema, so the index must be rebuilt.
+- **Schema mismatch errors list the changes**: e.g. `index was created with a different schema: added: tags; changed: is_pinned (Bool stored → Bool stored fast)`, in the error and in `resetReason`.
+
+### Fixed
+- **`resetOnSchemaChange` no longer deletes the index on temporary errors**: Only a different schema, a damaged index (corrupted, missing or cut-short files, e.g. after a power cut) or an incompatible index format trigger a reset. Permission denied, disk full, other I/O failures and running out of memory are returned as errors and nothing is deleted.
+- **A reset deletes only tantivy's files**: Other files and folders in the index directory are kept. A reset is refused, and nothing is deleted, while another process holds the index's writer lock.
+- **Fuzzy search no longer matches ids and tags**: With `fields` empty, `search` now uses only full-text (`tokenized: true`) fields, and fuzzy/prefix matching never applies to exact-match fields. Before, a query like `n5` or `🎉` matched every document through the id field, and `id:n1` also returned `n2`. Exact-match fields are still searchable with `field:value`, exactly. If a schema has no full-text field, its text fields are searched exactly.
+- **Huge `limit` / `offset` no longer crash the app**: `offset + limit` above 100,000 is now an error. tantivy reserves memory for the whole window before searching, and a failed allocation aborted the process.
+- **A panic while writing no longer breaks the index until restart**: the writer's lock recovers from poisoning, and the half-written batch is rolled back so it can never be committed.
+- **"In use" errors**: Only a lock held by another writer is reported as "is in use"; a lock file that cannot be opened (e.g. permission denied) is reported as a normal open error.
+
+### Documentation
+- **`TantivyIndex` guide**: README section, skill workflow (SKILL.md section 5) and API reference for custom schemas, including what a schema change means, when to enable `resetOnSchemaChange`, handling `wasReset`, and migrating to a new folder when the index cannot be rebuilt.
+
 ## [2026.10.17] - 2026-10-17
 
 ### Added

@@ -72,6 +72,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   IndexOptions dco_decode_box_autoadd_index_options(dynamic raw);
 
   @protected
+  QuerySyntax dco_decode_box_autoadd_query_syntax(dynamic raw);
+
+  @protected
   SchemaDef dco_decode_box_autoadd_schema_def(dynamic raw);
 
   @protected
@@ -102,7 +105,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FieldKind dco_decode_field_kind(dynamic raw);
 
   @protected
+  FieldSnippet dco_decode_field_snippet(dynamic raw);
+
+  @protected
   FuzzyOptions dco_decode_fuzzy_options(dynamic raw);
+
+  @protected
+  HighlightRange dco_decode_highlight_range(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -129,6 +138,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FieldDef> dco_decode_list_field_def(dynamic raw);
 
   @protected
+  List<FieldSnippet> dco_decode_list_field_snippet(dynamic raw);
+
+  @protected
+  List<HighlightRange> dco_decode_list_highlight_range(dynamic raw);
+
+  @protected
   List<IndexHit> dco_decode_list_index_hit(dynamic raw);
 
   @protected
@@ -136,6 +151,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SearchResult> dco_decode_list_search_result(dynamic raw);
+
+  @protected
+  List<SnippetField> dco_decode_list_snippet_field(dynamic raw);
 
   @protected
   List<TermSuggestion> dco_decode_list_term_suggestion(dynamic raw);
@@ -159,6 +177,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FuzzyOptions? dco_decode_opt_box_autoadd_fuzzy_options(dynamic raw);
 
   @protected
+  QuerySyntax? dco_decode_opt_box_autoadd_query_syntax(dynamic raw);
+
+  @protected
   TextRange? dco_decode_opt_box_autoadd_text_range(dynamic raw);
 
   @protected
@@ -174,7 +195,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt? dco_decode_opt_box_autoadd_usize(dynamic raw);
 
   @protected
+  List<String>? dco_decode_opt_list_String(dynamic raw);
+
+  @protected
+  List<SnippetField>? dco_decode_opt_list_snippet_field(dynamic raw);
+
+  @protected
   List<TextRange>? dco_decode_opt_list_text_range(dynamic raw);
+
+  @protected
+  QuerySyntax dco_decode_query_syntax(dynamic raw);
 
   @protected
   SchemaDef dco_decode_schema_def(dynamic raw);
@@ -184,6 +214,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SearchResult dco_decode_search_result(dynamic raw);
+
+  @protected
+  SnippetField dco_decode_snippet_field(dynamic raw);
 
   @protected
   TermSuggestion dco_decode_term_suggestion(dynamic raw);
@@ -253,6 +286,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  QuerySyntax sse_decode_box_autoadd_query_syntax(SseDeserializer deserializer);
+
+  @protected
   SchemaDef sse_decode_box_autoadd_schema_def(SseDeserializer deserializer);
 
   @protected
@@ -283,7 +319,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FieldKind sse_decode_field_kind(SseDeserializer deserializer);
 
   @protected
+  FieldSnippet sse_decode_field_snippet(SseDeserializer deserializer);
+
+  @protected
   FuzzyOptions sse_decode_fuzzy_options(SseDeserializer deserializer);
+
+  @protected
+  HighlightRange sse_decode_highlight_range(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -312,6 +354,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FieldDef> sse_decode_list_field_def(SseDeserializer deserializer);
 
   @protected
+  List<FieldSnippet> sse_decode_list_field_snippet(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<HighlightRange> sse_decode_list_highlight_range(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<IndexHit> sse_decode_list_index_hit(SseDeserializer deserializer);
 
   @protected
@@ -319,6 +371,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SearchResult> sse_decode_list_search_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<SnippetField> sse_decode_list_snippet_field(
     SseDeserializer deserializer,
   );
 
@@ -348,6 +405,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  QuerySyntax? sse_decode_opt_box_autoadd_query_syntax(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextRange? sse_decode_opt_box_autoadd_text_range(
     SseDeserializer deserializer,
   );
@@ -365,7 +427,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt? sse_decode_opt_box_autoadd_usize(SseDeserializer deserializer);
 
   @protected
+  List<String>? sse_decode_opt_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<SnippetField>? sse_decode_opt_list_snippet_field(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<TextRange>? sse_decode_opt_list_text_range(SseDeserializer deserializer);
+
+  @protected
+  QuerySyntax sse_decode_query_syntax(SseDeserializer deserializer);
 
   @protected
   SchemaDef sse_decode_schema_def(SseDeserializer deserializer);
@@ -375,6 +448,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SearchResult sse_decode_search_result(SseDeserializer deserializer);
+
+  @protected
+  SnippetField sse_decode_snippet_field(SseDeserializer deserializer);
 
   @protected
   TermSuggestion sse_decode_term_suggestion(SseDeserializer deserializer);
@@ -452,6 +528,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_query_syntax(
+    QuerySyntax self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_schema_def(
     SchemaDef self,
     SseSerializer serializer,
@@ -488,7 +570,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_field_kind(FieldKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_field_snippet(FieldSnippet self, SseSerializer serializer);
+
+  @protected
   void sse_encode_fuzzy_options(FuzzyOptions self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_highlight_range(
+    HighlightRange self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -521,6 +612,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_field_def(List<FieldDef> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_field_snippet(
+    List<FieldSnippet> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_highlight_range(
+    List<HighlightRange> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_index_hit(List<IndexHit> self, SseSerializer serializer);
 
   @protected
@@ -532,6 +635,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_search_result(
     List<SearchResult> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_snippet_field(
+    List<SnippetField> self,
     SseSerializer serializer,
   );
 
@@ -569,6 +678,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_query_syntax(
+    QuerySyntax? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_text_range(
     TextRange? self,
     SseSerializer serializer,
@@ -587,10 +702,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_usize(BigInt? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_list_String(List<String>? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_list_snippet_field(
+    List<SnippetField>? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_list_text_range(
     List<TextRange>? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_query_syntax(QuerySyntax self, SseSerializer serializer);
 
   @protected
   void sse_encode_schema_def(SchemaDef self, SseSerializer serializer);
@@ -603,6 +730,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_search_result(SearchResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_snippet_field(SnippetField self, SseSerializer serializer);
 
   @protected
   void sse_encode_term_suggestion(
